@@ -1,7 +1,7 @@
 ---
 name: working-agreements
-version: 0.5.16
-description: Always-on engineering contract for this project - language rules, security, architecture, package manager, timestamps, logging, and agent workflow, plus an index of the stack skills. Load at the start of any coding, review, or commit task; load the relevant stack skill on demand.
+version: 0.5.17
+description: Always-on engineering contract for this project - language rules, security, architecture, change scope, package manager, timestamps, logging, and agent workflow, plus an index of the stack skills. Load at the start of any coding, review, or commit task; load the relevant stack skill on demand.
 ---
 
 # Working Agreements
@@ -72,6 +72,31 @@ conflicts with an explicit user instruction, the user instruction wins.
   comma when the language supports it, even when the object has a single
   property: diffs stay small and later additions stay localized.
 
+## Change scope
+
+- Touch only what the task needs: every hunk in the diff traces back to the
+  requirement or to the bounded cleanup below.
+- Boy Scout rule, bounded to the methods the task already edits: leave them a
+  little cleaner than you found them. Remove dead code and unused imports, add
+  a missing type, fix lint errors on those lines.
+- Technical debt in a method the task already edits (three or more positional
+  parameters, a name that does not say what it does, a SOLID violation) is
+  fixed when the fix stays inside the module, and only if: tests cover the
+  method (write them first when missing); every caller, override, and
+  interface implementation is checked before a signature changes (see
+  `code-intelligence`); and the fix lands in its own commit (`♻️ refactor`).
+- The cleanup never changes behavior and never reformats a whole file.
+- Debt the task does not reach, or whose fix would spill into other modules,
+  is not done: record it in `docs/tech-debt.md` (file, symbol, problem) and
+  mention it in the final report. The next `module-cleanup` pass starts from
+  that list.
+- Before closing the task, review the diff: every hunk outside the requirement
+  must fit these bounds and keep behavior; drop the ones that do not.
+- Trivial cleanup (dead code, imports, lint) may share the requirement's
+  commit; anything larger gets its own (`♻️ refactor` or `🎨 style`).
+- A whole-module pass happens only when the user asks for it, and then the
+  `module-cleanup` skill sets the scope instead of these bounds.
+
 ## Package manager
 
 - Determine the package manager from the project **lockfile**, never from
@@ -134,9 +159,10 @@ and apply them as if they were a direct project instruction:
 - `typeorm-pg` — Postgres-specific TypeORM conventions (identifiers, keys, partial indexes).
 - `testing-standards` — Jest, honeycomb strategy, unit and service test layout.
 - `code-intelligence` — codebase search and graph navigation (ripgrep, ast-grep, graphify).
+- `module-cleanup` — dedicated Boy Scout pass over one module, only when the user asks for it.
 
 ## Contract version
 
-This contract is **v0.5.16**. When you need to know or report the version of the
+This contract is **v0.5.17**. When you need to know or report the version of the
 standards in effect (for example, when collaborators on different installs
 produce divergent commits), state it.

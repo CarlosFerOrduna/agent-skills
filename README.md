@@ -16,18 +16,19 @@ Installed skills live in the user-level `~/.agents/skills/` directory, which is 
 Split into a small always-on contract plus on-demand stack skills, so each
 session only pays for the context it needs (progressive disclosure).
 
-| Skill                | Layer     | Description                                                                                                                                                                                                         |
-| -------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `working-agreements` | always-on | The engineering contract: language, security, architecture, package manager, timestamps/logging, and the agent workflow, plus the index of stack skills. Injected directly by the harness hooks into every session. |
-| `commit`             | on-demand | The commit/push handshake: gather git state, propose a Conventional Commit message per `commit-conventions`, present it, and stop for approval before staging, committing, or pushing.                              |
-| `commit-conventions` | on-demand | Conventional Commits with a leading gitmoji: valid types, scopes from paths, header ≤ 72 excluding the emoji, body and breaking-changes rules.                                                                      |
-| `nestjs-code-style`  | on-demand | TypeScript / NestJS style: symbol/directory/file naming with responsibility suffixes, imports, types, constants, enums, and repository intent.                                                                      |
-| `database`           | on-demand | Versioned SQL migrations and ORM schema discipline: migration files as the source of truth, ORM never mutates the schema.                                                                                           |
-| `typeorm`            | on-demand | Portable TypeORM mapping and API conventions: explicit columns and names, relations, repositories, queries, `synchronize: false`. Engine decisions live in the per-engine skills below.                             |
-| `typeorm-mssql`      | on-demand | MSSQL TypeORM conventions: camelCase identifiers, `int` identity keys, `getutcdate()` timestamps, `bit` soft delete, filtered unique indexes.                                                                       |
-| `typeorm-pg`         | on-demand | Postgres TypeORM conventions: snake_case identifiers (no forced quoting), `uuid` keys, `timestamptz` UTC timestamps, `boolean` soft delete, partial indexes.                                                        |
-| `testing-standards`  | on-demand | Jest and the testing honeycomb: service tests in test/ against real infra, unit specs beside the class only for isolated logic, ephemeral tests removed when done.                                                  |
-| `code-intelligence`  | on-demand | Codebase search and graph navigation: ripgrep, ast-grep, and graphify with capability detection and fallbacks.                                                                                                      |
+| Skill                | Layer     | Description                                                                                                                                                                                                                       |
+| -------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `working-agreements` | always-on | The engineering contract: language, security, architecture, change scope, package manager, timestamps/logging, and the agent workflow, plus the index of stack skills. Injected directly by the harness hooks into every session. |
+| `commit`             | on-demand | The commit/push handshake: gather git state, propose a Conventional Commit message per `commit-conventions`, present it, and stop for approval before staging, committing, or pushing.                                            |
+| `commit-conventions` | on-demand | Conventional Commits with a leading gitmoji: valid types, scopes from paths, header ≤ 72 excluding the emoji, body and breaking-changes rules.                                                                                    |
+| `nestjs-code-style`  | on-demand | TypeScript / NestJS style: symbol/directory/file naming with responsibility suffixes, imports, types, constants, enums, and repository intent.                                                                                    |
+| `database`           | on-demand | Versioned SQL migrations and ORM schema discipline: migration files as the source of truth, ORM never mutates the schema.                                                                                                         |
+| `typeorm`            | on-demand | Portable TypeORM mapping and API conventions: explicit columns and names, relations, repositories, queries, `synchronize: false`. Engine decisions live in the per-engine skills below.                                           |
+| `typeorm-mssql`      | on-demand | MSSQL TypeORM conventions: camelCase identifiers, `int` identity keys, `getutcdate()` timestamps, `bit` soft delete, filtered unique indexes.                                                                                     |
+| `typeorm-pg`         | on-demand | Postgres TypeORM conventions: snake_case identifiers (no forced quoting), `uuid` keys, `timestamptz` UTC timestamps, `boolean` soft delete, partial indexes.                                                                      |
+| `testing-standards`  | on-demand | Jest and the testing honeycomb: service tests in test/ against real infra, unit specs beside the class only for isolated logic, ephemeral tests removed when done.                                                                |
+| `code-intelligence`  | on-demand | Codebase search and graph navigation: ripgrep, ast-grep, and graphify with capability detection and fallbacks.                                                                                                                    |
+| `module-cleanup`     | on-demand | Dedicated Boy Scout pass over one module: survey, fixes first, tests before signature changes, verification, and separate commits. Only when the user asks for it.                                                                |
 
 ## Install the skills
 
@@ -70,7 +71,8 @@ Copy each `skills/<name>/` folder into `~/.agents/skills/`:
 cp -r skills/working-agreements skills/commit \
       skills/commit-conventions skills/nestjs-code-style skills/database \
       skills/typeorm skills/typeorm-mssql skills/typeorm-pg \
-      skills/testing-standards skills/code-intelligence ~/.agents/skills/
+      skills/testing-standards skills/code-intelligence \
+      skills/module-cleanup ~/.agents/skills/
 cp -r commands/opencode/. ~/.config/opencode/command/
 cp -r commands/claude/. ~/.claude/commands/
 ```
@@ -215,7 +217,8 @@ no lockfile in sync.
 │   ├── typeorm-mssql/           # TypeORM for SQL Server (identifiers, keys, indexes)
 │   ├── typeorm-pg/              # TypeORM for Postgres (identifiers, keys, indexes)
 │   ├── testing-standards/       # Jest, honeycomb strategy, test layout
-│   └── code-intelligence/       # codebase search and graph navigation
+│   ├── code-intelligence/       # codebase search and graph navigation
+│   └── module-cleanup/          # dedicated Boy Scout pass over one module
 └── README.md
 ```
 
