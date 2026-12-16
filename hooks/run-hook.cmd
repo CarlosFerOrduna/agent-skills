@@ -17,21 +17,25 @@ if "%~1"=="" (
 
 set "HOOK_DIR=%~dp0"
 
+REM Inside a block, cmd expands a plain ERRORLEVEL before bash runs, which would
+REM always return 0. "call" with doubled percent signs expands it afterwards, so
+REM a failing hook script is reported instead of hidden.
+
 REM Try Git for Windows bash in standard locations
 if exist "C:\Program Files\Git\bin\bash.exe" (
     "C:\Program Files\Git\bin\bash.exe" "%HOOK_DIR%%~1" %2 %3 %4 %5 %6 %7 %8 %9
-    exit /b %ERRORLEVEL%
+    call exit /b %%ERRORLEVEL%%
 )
 if exist "C:\Program Files (x86)\Git\bin\bash.exe" (
     "C:\Program Files (x86)\Git\bin\bash.exe" "%HOOK_DIR%%~1" %2 %3 %4 %5 %6 %7 %8 %9
-    exit /b %ERRORLEVEL%
+    call exit /b %%ERRORLEVEL%%
 )
 
 REM Try bash on PATH (e.g. user-installed Git Bash, MSYS2, Cygwin)
 where bash >nul 2>nul
 if %ERRORLEVEL% equ 0 (
     bash "%HOOK_DIR%%~1" %2 %3 %4 %5 %6 %7 %8 %9
-    exit /b %ERRORLEVEL%
+    call exit /b %%ERRORLEVEL%%
 )
 
 REM No bash found - exit silently rather than error
