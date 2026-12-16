@@ -12,14 +12,6 @@ PLUGIN_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 bootstrap_content=$(cat "${PLUGIN_ROOT}/skills/working-agreements/SKILL.md" 2>&1 || echo "Error reading working-agreements skill")
 bootstrap_content=$(printf '%s\n' "$bootstrap_content" | sed '1,/^---$/d')
 
-# Prefer a real Python interpreter for correct JSON escaping (handles control
-# bytes and multibyte sequences); fall back to bash parameter substitution.
-if command -v python3 >/dev/null 2>&1; then
-    PY="python3"
-elif command -v python >/dev/null 2>&1; then
-    PY="python"
-fi
-
 session_context="<EXTREMELY-IMPORTANT>
 You have working agreements to honor.
 
@@ -28,12 +20,22 @@ You have working agreements to honor.
 ${bootstrap_content}
 </EXTREMELY-IMPORTANT>"
 
-if [ -n "${PY:-}" ]; then
+# Prefer Python for JSON escaping (it also handles control bytes). Being on PATH
+# is not enough: on Windows, python3 may be the Microsoft Store alias, which only
+# prints an error. So try each interpreter and keep the first that succeeds.
+# Read stdin as UTF-8 explicitly, because Windows defaults to the ANSI code page.
+additional_context=""
+for py in python3 python; do
     # json.dumps returns a complete JSON string literal (surrounding quotes included).
-    additional_context=$(printf '%s' "$session_context" | "$PY" -c 'import sys, json; print(json.dumps(sys.stdin.read()))')
-else
+    if additional_context=$(printf '%s' "$session_context" | "$py" -c 'import sys, json; print(json.dumps(sys.stdin.buffer.read().decode("utf-8")))' 2>/dev/null); then
+        break
+    fi
+    additional_context=""
+done
+
+if [ -z "$additional_context" ]; then
     # Fallback: minimal escape (\\, ", newline, \r, \t) and explicit quotes.
-    # Runs only when no Python interpreter is available.
+    # Runs only when no Python interpreter works.
     escape_for_json() {
         local s="$1"
         s="${s//\\/\\\\}"

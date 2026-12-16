@@ -1,6 +1,6 @@
 ---
 name: testing-standards
-version: 0.5.18
+version: 0.5.19
 description: Testing conventions - Jest and the testing honeycomb - service tests first (test/*.e2e-spec.ts against real docker-compose infra, real auth, nock for external services), *.spec.ts beside the class only for isolated logic, no integrated tests, and ephemeral agent tests removed when the work is done. Load when writing or modifying tests.
 ---
 
