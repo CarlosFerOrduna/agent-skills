@@ -1,6 +1,6 @@
 ---
 name: working-agreements
-version: 0.5.19
+version: 0.5.20
 description: Always-on engineering contract for this project - language rules, security, architecture, change scope, package manager, timestamps, logging, and agent workflow, plus an index of the stack skills. Load at the start of any coding, review, or commit task; load the relevant stack skill on demand.
 ---
 
@@ -14,7 +14,8 @@ small on purpose: the details live in stack-specific skills that load on
 demand.
 
 This contract states the default rules for the repo(s) it governs. A project
-layer (project-level skill or `AGENTS.md`) may tighten them; if a rule
+layer (project-level skill or `AGENTS.md`) may tighten them, or relax one
+where it says so explicitly; if a rule
 conflicts with an explicit user instruction, the user instruction wins.
 
 ## Language
@@ -163,6 +164,6 @@ and apply them as if they were a direct project instruction:
 
 ## Contract version
 
-This contract is **v0.5.19**. When you need to know or report the version of the
+This contract is **v0.5.20**. When you need to know or report the version of the
 standards in effect (for example, when collaborators on different installs
 produce divergent commits), state it.
