@@ -1,6 +1,6 @@
 ---
 name: module-cleanup
-version: 0.5.17
+version: 0.5.18
 description: Dedicated Boy Scout pass over one module - survey first, fixes before the refactor, tests before signature changes, every layer brought to the stack skills without changing behavior, verified and committed apart. Load only when the user explicitly asks to clean up, tidy, or boy-scout a whole module or layer.
 ---
 
@@ -49,7 +49,9 @@ the ones the pass resolves.
 - More than one class per file (including `test/support` and `constants`).
 - `as` casts in source (`as const` and `satisfies` are allowed; specs and
   `test/` are exempt):
-  `grep -rnE "\bas [A-Z]|\bas unknown|\bas never|\bas any" <module> | grep -v spec`
+  `grep -rnHE "\bas [A-Z]|\bas unknown|\bas never|\bas any" <module> | grep -v spec | grep -vE '^[^:]+:[0-9]+:\s*(\*|//)'`
+  (the last filter drops JSDoc and full-line comments; check by hand any match
+  left in a trailing comment).
 - Non-null assertions:
   `grep -rn ')!\.\|)!,\|)!)\|[a-z]!\.\|[a-z]!)' <module> | grep -v spec | grep -v '!='`
 - Methods and functions with three or more positional parameters (structural
@@ -78,7 +80,7 @@ here. The usual groups:
 
 ## 3. Verification
 
-- While iterating: `jest --findRelatedTests <files>` plus one `tsc` per batch.
+- While iterating: `npx jest --findRelatedTests <files>` plus one `tsc` per batch.
 - Before proposing the commit, once and in series (never two heavy commands at
   the same time): the full unit suite, `test:e2e` when the change touches what
   it covers, the build, eslint on the touched files at zero, and prettier.
