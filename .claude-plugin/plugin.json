@@ -1,7 +1,7 @@
 {
   "name": "working-agreements",
   "description": "Injects the working-agreements engineering standards into every Claude Code session at startup.",
-  "version": "0.5.19",
+  "version": "0.5.20",
   "author": {
     "name": "Fernando Orduna"
   },
