@@ -1,6 +1,6 @@
 ---
 name: working-agreements
-version: 0.5.21
+version: 0.5.22
 description: Always-on engineering contract for this project - language rules, security, architecture, change scope, package manager, timestamps, logging, and agent workflow, plus an index of the stack skills. Load at the start of any coding, review, or commit task; load the relevant stack skill on demand.
 ---
 
@@ -159,11 +159,11 @@ and apply them as if they were a direct project instruction:
 - `typeorm-mssql` — MSSQL-specific TypeORM conventions (identifiers, keys, filtered indexes).
 - `typeorm-pg` — Postgres-specific TypeORM conventions (identifiers, keys, partial indexes).
 - `testing-standards` — Jest, honeycomb strategy, unit and service test layout.
-- `code-intelligence` — codebase search (ripgrep, ast-grep, built-in fallback).
+- `code-intelligence` — codebase search and symbol references (ripgrep, ast-grep, LSP, built-in fallback).
 - `module-cleanup` — dedicated Boy Scout pass over one module, only when the user asks for it.
 
 ## Contract version
 
-This contract is **v0.5.21**. When you need to know or report the version of the
+This contract is **v0.5.22**. When you need to know or report the version of the
 standards in effect (for example, when collaborators on different installs
 produce divergent commits), state it.

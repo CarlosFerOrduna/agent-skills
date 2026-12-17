@@ -27,7 +27,7 @@ session only pays for the context it needs (progressive disclosure).
 | `typeorm-mssql`      | on-demand | MSSQL TypeORM conventions: camelCase identifiers, `int` identity keys, `getutcdate()` timestamps, `bit` soft delete, filtered unique indexes.                                                                                     |
 | `typeorm-pg`         | on-demand | Postgres TypeORM conventions: snake_case identifiers (no forced quoting), `uuid` keys, `timestamptz` UTC timestamps, `boolean` soft delete, partial indexes.                                                                      |
 | `testing-standards`  | on-demand | Jest and the testing honeycomb: service tests in test/ against real infra, unit specs beside the class only for isolated logic, ephemeral tests removed when done.                                                                |
-| `code-intelligence`  | on-demand | Codebase search: ripgrep and ast-grep, with capability detection and a fallback to the harness's built-in search.                                                                                                                 |
+| `code-intelligence`  | on-demand | Codebase search: ripgrep, ast-grep, and the LSP for symbol references, with capability detection and a fallback to the harness's built-in search.                                                                                 |
 | `module-cleanup`     | on-demand | Dedicated Boy Scout pass over one module: survey, fixes first, tests before signature changes, verification, and separate commits. Only when the user asks for it.                                                                |
 
 ## Install the skills
@@ -217,7 +217,7 @@ no lockfile in sync.
 │   ├── typeorm-mssql/           # TypeORM for SQL Server (identifiers, keys, indexes)
 │   ├── typeorm-pg/              # TypeORM for Postgres (identifiers, keys, indexes)
 │   ├── testing-standards/       # Jest, honeycomb strategy, test layout
-│   ├── code-intelligence/       # codebase search (ripgrep, ast-grep)
+│   ├── code-intelligence/       # codebase search (ripgrep, ast-grep, LSP)
 │   └── module-cleanup/          # dedicated Boy Scout pass over one module
 └── README.md
 ```
