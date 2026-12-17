@@ -1,6 +1,6 @@
 ---
 name: module-cleanup
-version: 0.5.20
+version: 0.5.21
 description: Dedicated Boy Scout pass over one module - survey first, fixes before the refactor, tests before signature changes, every layer brought to the stack skills without changing behavior, verified and committed apart. Load only when the user explicitly asks to clean up, tidy, or boy-scout a whole module or layer.
 ---
 
