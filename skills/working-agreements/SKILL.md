@@ -1,6 +1,6 @@
 ---
 name: working-agreements
-version: 0.5.23
+version: 0.5.24
 description: Always-on engineering contract for this project - language rules, security, architecture, change scope, package manager, timestamps, logging, and agent workflow, plus an index of the stack skills. Load at the start of any coding, review, or commit task; load the relevant stack skill on demand.
 ---
 
@@ -108,6 +108,8 @@ conflicts with an explicit user instruction, the user instruction wins.
 - All timestamps are UTC.
 - Logs are written in English and never contain tokens, secrets, API keys,
   passwords, or decrypted configuration.
+- For log structure, sensitive data, trace propagation, metrics, and traces, see
+  `observability`.
 
 ## Agent workflow
 
@@ -155,11 +157,13 @@ and apply them as if they were a direct project instruction:
 - `typeorm-mssql` — MSSQL-specific TypeORM conventions (identifiers, keys, filtered indexes).
 - `typeorm-pg` — Postgres-specific TypeORM conventions (identifiers, keys, partial indexes).
 - `testing-standards` — Jest, honeycomb strategy, unit and service test layout.
+- `microservices` — resilience between services (timeouts, retries, idempotency) and health checks.
+- `observability` — structured logs, trace propagation, metrics, and OpenTelemetry traces.
 - `code-intelligence` — codebase search and symbol references (ripgrep, ast-grep, LSP, built-in fallback).
 - `module-cleanup` — dedicated Boy Scout pass over one module, only when the user asks for it.
 
 ## Contract version
 
-This contract is **v0.5.23**. When you need to know or report the version of the
+This contract is **v0.5.24**. When you need to know or report the version of the
 standards in effect (for example, when collaborators on different installs
 produce divergent commits), state it.
