@@ -1,6 +1,6 @@
 ---
 name: module-cleanup
-version: 0.5.22
+version: 0.5.23
 description: Dedicated Boy Scout pass over one module - survey first, fixes before the refactor, tests before signature changes, every layer brought to the stack skills without changing behavior, verified and committed apart. Load only when the user explicitly asks to clean up, tidy, or boy-scout a whole module or layer.
 ---
 
@@ -36,30 +36,144 @@ order of the pass, how to measure it, and how to land it.
 
 Run these from the repo root and report the count per category. When the scope
 is large, propose what goes now and what goes later, and wait for the user's
-choice. Use `code-intelligence` for the structural checks. When
-`docs/tech-debt.md` exists, start from its entries for this module and remove
-the ones the pass resolves.
+choice. When `docs/tech-debt.md` exists, start from its entries for this module
+and remove the ones the pass resolves.
+
+The structural checks use `ast-grep` when `ast-grep --version` answers;
+`command -v` is not enough, because the launcher can exist and still fail. When
+it fails, use the `rg` fallbacks and say in the report that those counts are
+approximate.
+
+- Run the commands in bash (see "Windows specifics" in `code-intelligence`).
+- Call `ast-grep`, not `sg`, which is deprecated.
+- Specs and `test/` are exempt from the `ast-grep` checks and their fallbacks.
+- To count per category, add `--json=compact` and count the elements of the
+  array.
+
+The checks:
 
 - Lint: `npx eslint <module>`.
 - Types, interfaces, and enums outside `types/`:
-  `grep -rnE "^(export )?(type|interface|enum) " <module> | grep -v /types/ | grep -v spec`
-- Loose constants outside `constants/`:
-  `grep -rnE "^(export )?const [A-Za-z_]+ ?[=:]" <module> | grep -v /constants/ | grep -v spec`
-- Loose functions: `grep -rnE "^(export )?(async )?function " <module>`
+
+  ```bash
+  ast-grep scan --globs '!**/*.spec.ts' --globs '!**/test/**' --globs '!**/types/**' --inline-rules '
+  id: loose-type
+  language: TypeScript
+  rule:
+    any:
+      - kind: type_alias_declaration
+      - kind: interface_declaration
+      - kind: enum_declaration' <module>
+  ```
+
+  Fallback:
+  `rg -n '^(export )?(type|interface|enum) ' <module> -g '*.ts' -g '!**/types/**' -g '!*.spec.ts' -g '!**/test/**'`
+
+- Top-level constants outside `constants/`:
+
+  ```bash
+  ast-grep scan --globs '!**/*.spec.ts' --globs '!**/test/**' --globs '!**/constants/**' --inline-rules '
+  id: loose-const
+  language: TypeScript
+  rule:
+    kind: lexical_declaration
+    regex: "^const "
+    any:
+      - inside: { kind: program, stopBy: neighbor }
+      - inside: { kind: export_statement, stopBy: neighbor, inside: { kind: program, stopBy: neighbor } }' <module>
+  ```
+
+  Fallback:
+  `rg -n '^(export )?const [A-Za-z_]+ ?[=:]' <module> -g '*.ts' -g '!**/constants/**' -g '!*.spec.ts' -g '!**/test/**'`
+
+- Loose functions:
+
+  ```bash
+  ast-grep scan --globs '!**/*.spec.ts' --globs '!**/test/**' --inline-rules '
+  id: loose-function
+  language: TypeScript
+  rule:
+    kind: function_declaration' <module>
+  ```
+
+  Fallback:
+  `rg -n '^(export )?(async )?function ' <module> -g '*.ts' -g '!*.spec.ts' -g '!**/test/**'`
+
 - More than one class per file (including `test/support` and `constants`).
-- `as` casts in source (`as const` and `satisfies` are allowed; specs and
-  `test/` are exempt):
-  `grep -rnHE "\bas [A-Z]|\bas unknown|\bas never|\bas any" <module> | grep -v spec | grep -vE '^[^:]+:[0-9]+:\s*(\*|//)'`
-  (the last filter drops JSDoc and full-line comments; check by hand any match
-  left in a trailing comment).
+- Casts (`as const`, `satisfies`, and comments do not match). A chained cast
+  (`a as unknown as T`) counts once per `as`:
+
+  ```bash
+  ast-grep scan --globs '!**/*.spec.ts' --globs '!**/test/**' --inline-rules '
+  id: as-cast
+  language: TypeScript
+  rule:
+    any:
+      - pattern: $X as $T
+      - kind: type_assertion' <module>
+  ```
+
+  Fallback:
+  `rg -n '\bas [A-Z]|\bas unknown|\bas never|\bas any' <module> -g '*.ts' -g '!*.spec.ts' -g '!**/test/**' | rg -v '^[^:]+:[0-9]+:\s*(\*|//)' | rg -v 'import .* as '`
+
 - Non-null assertions:
-  `grep -rn ')!\.\|)!,\|)!)\|[a-z]!\.\|[a-z]!)' <module> | grep -v spec | grep -v '!='`
-- Methods and functions with three or more positional parameters (structural
-  search; DI constructors and framework-fixed signatures do not count).
+
+  ```bash
+  ast-grep scan --globs '!**/*.spec.ts' --globs '!**/test/**' --inline-rules '
+  id: non-null
+  language: TypeScript
+  rule:
+    kind: non_null_expression' <module>
+  ```
+
+  Fallback:
+  `rg -n '\)!\.|\)!,|\)!\)|[a-z]!\.|[a-z]!\)' <module> -g '*.ts' -g '!*.spec.ts' -g '!**/test/**' | rg -v '!='`
+
+- Methods and functions with three or more positional parameters. Only
+  parameters without a decorator count, so `@Body()`, `@Param()`, and the like
+  do not add up, and the DI constructor is left out. Discard callbacks,
+  `this: void`, and framework-fixed signatures by hand:
+
+  ```bash
+  ast-grep scan --globs '!**/*.spec.ts' --globs '!**/test/**' --inline-rules '
+  id: three-params
+  language: TypeScript
+  utils:
+    plain-param:
+      any: [ { kind: required_parameter }, { kind: optional_parameter } ]
+      not: { has: { kind: decorator } }
+  rule:
+    kind: formal_parameters
+    has:
+      matches: plain-param
+      nthChild:
+        position: 3
+        ofRule: { matches: plain-param }
+    not:
+      inside:
+        kind: method_definition
+        stopBy: neighbor
+        has: { field: name, regex: "^constructor$" }' <module>
+  ```
+
+  Fallback: none with `rg`; review by hand and mark the count as partial.
+
 - JSDoc written in Spanish (heuristic: `que|los|las|del|para|cuando|porque`
   inside `/** */`).
-- Repositories exposing generic ORM methods, or a `Repository` injected
-  directly into a service.
+- Repositories exposing generic ORM methods.
+- `Repository` injected directly into a service:
+
+  ```bash
+  ast-grep scan --globs '**/*.service.ts' --globs '!**/test/**' --inline-rules '
+  id: repo-in-service
+  language: TypeScript
+  rule:
+    pattern: "@InjectRepository($$$ARGS)"' <module>
+  ```
+
+  Fallback:
+  `rg -n '@InjectRepository\(' <module> -g '*.service.ts' -g '!**/test/**'`
+
 - Inline comments that narrate the _what_ or the history instead of the _why_.
 
 ## 2. The pass

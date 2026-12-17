@@ -1,7 +1,7 @@
 ---
 name: nestjs-code-style
-version: 0.5.22
-description: TypeScript / NestJS code style - symbol, directory, and file naming with responsibility suffixes, general code conventions, import style, type/enum/constant placement, and repository methods that express business intent. Load when writing or reviewing TypeScript / NestJS code.
+version: 0.5.23
+description: TypeScript / NestJS code style - symbol, directory, and file naming with responsibility suffixes, general code conventions, import style, type/enum/constant placement, configuration, and repository methods that express business intent. Load when writing or reviewing TypeScript / NestJS code.
 ---
 
 # NestJS Code Style
@@ -142,6 +142,13 @@ description: TypeScript / NestJS code style - symbol, directory, and file naming
 - Group related constants together using a class with static members or an
   `as const` object with a derived type.
 - Avoid unrelated standalone exports when constants belong to the same domain.
+
+## Configuration
+
+- Joi validation schemas are the source of truth for env vars, validation, and
+  defaults; validate environment config at startup.
+- Sensitive config may be encrypted at rest with AES-256-GCM (`CRYPT_KEY` as a
+  base64 32-byte key). Never log decrypted values.
 
 ## Repositories
 
