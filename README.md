@@ -27,6 +27,8 @@ session only pays for the context it needs (progressive disclosure).
 | `typeorm-mssql`      | on-demand | MSSQL TypeORM conventions: camelCase identifiers, `int` identity keys, `getutcdate()` timestamps, `bit` soft delete, filtered unique indexes.                                                                                     |
 | `typeorm-pg`         | on-demand | Postgres TypeORM conventions: snake_case identifiers (no forced quoting), `uuid` keys, `timestamptz` UTC timestamps, `boolean` soft delete, partial indexes.                                                                      |
 | `testing-standards`  | on-demand | Jest and the testing honeycomb: service tests in test/ against real infra, unit specs beside the class only for isolated logic, ephemeral tests removed when done.                                                                |
+| `microservices`      | on-demand | Resilience between services: timeouts, reused clients, retries by kind of failure, pausing failing dependencies, async and idempotency, and health checks.                                                                        |
+| `observability`      | on-demand | Structured logs, sensitive data, `traceparent` propagation, metrics, and OpenTelemetry traces: when to add them, how, and how to use them.                                                                                        |
 | `code-intelligence`  | on-demand | Codebase search: ripgrep, ast-grep, and the LSP for symbol references, with capability detection and a fallback to the harness's built-in search.                                                                                 |
 | `module-cleanup`     | on-demand | Dedicated Boy Scout pass over one module: survey, fixes first, tests before signature changes, verification, and separate commits. Only when the user asks for it.                                                                |
 
@@ -71,8 +73,8 @@ Copy each `skills/<name>/` folder into `~/.agents/skills/`:
 cp -r skills/working-agreements skills/commit \
       skills/commit-conventions skills/nestjs-code-style skills/database \
       skills/typeorm skills/typeorm-mssql skills/typeorm-pg \
-      skills/testing-standards skills/code-intelligence \
-      skills/module-cleanup ~/.agents/skills/
+      skills/testing-standards skills/microservices skills/observability \
+      skills/code-intelligence skills/module-cleanup ~/.agents/skills/
 cp -r commands/opencode/. ~/.config/opencode/command/
 cp -r commands/claude/. ~/.claude/commands/
 ```
@@ -217,6 +219,8 @@ no lockfile in sync.
 │   ├── typeorm-mssql/           # TypeORM for SQL Server (identifiers, keys, indexes)
 │   ├── typeorm-pg/              # TypeORM for Postgres (identifiers, keys, indexes)
 │   ├── testing-standards/       # Jest, honeycomb strategy, test layout
+│   ├── microservices/           # resilience between services + health checks
+│   ├── observability/           # logs, trace propagation, metrics, OpenTelemetry
 │   ├── code-intelligence/       # codebase search (ripgrep, ast-grep, LSP)
 │   └── module-cleanup/          # dedicated Boy Scout pass over one module
 └── README.md
