@@ -15,9 +15,12 @@ back to the harness's built-in search when nothing is available.
 Run these checks to know what is available before choosing an approach:
 
 ```bash
-command -v rg                        # ripgrep: fast plain-text search
-command -v ast-grep || command -v sg # ast-grep: structural pattern search
+command -v rg      # ripgrep: fast plain-text search
+ast-grep --version # ast-grep: structural pattern search
 ```
+
+For `ast-grep`, `command -v` is not enough: the launcher can exist and still
+fail. If `ast-grep --version` fails, use the fallback.
 
 The LSP is not a command to look up with `command -v`: it is available when the
 harness exposes an LSP tool (possibly deferred, so load it first) and has a
@@ -29,7 +32,7 @@ server for the language. Otherwise use `rg`.
   usages, literals, config keys, filenames. Fast across large trees, no
   language knowledge needed. Honor `.gitignore` by default; add `-g` filters
   for focused scans.
-- **ast-grep (sg)** — structural searches that text search cannot express:
+- **ast-grep** — structural searches that text search cannot express:
   multi-line shapes, declarations, statements to refactor, patterns with
   metavariables (for example `await $CALL() ?? $DEFAULT`). Language-aware via
   its built-in parsers; run with the project language and pattern syntax before
@@ -67,9 +70,9 @@ one; then search with `rg`.
 
 The command-line tools run from **bash** (git-bash or msys2), not PowerShell:
 
-- `ast-grep`/`sg` installed via pnpm ship POSIX shims under the pnpm bin
-  directory that run under bash; the `.ps1` variants are blocked by the
-  PowerShell execution policy, so do not rely on them.
+- `ast-grep` is installed via winget, like `rg`
+  (`winget install -e --id ast-grep.ast-grep`). The launchers that
+  `pnpm add -g` creates can fail even though the command exists.
 - `rg` is installed via winget as `rg.exe` on the Windows PATH and works from
   any shell.
 
@@ -82,7 +85,7 @@ every agent knows what to prefer. The section should stay minimal:
 ## Codebase search
 
 - `rg <pattern>` for fast text search (ripgrep installed)
-- `sg -p '<pattern>'` (ast-grep) for structural searches
+- `ast-grep -p '<pattern>'` for structural searches
 ```
 
 When a project has none of these tools, do not add the section; rely on the
