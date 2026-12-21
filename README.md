@@ -31,7 +31,7 @@ session only pays for the context it needs (progressive disclosure).
 | `observability`      | on-demand | Structured logs, sensitive data, `traceparent` propagation, metrics, and OpenTelemetry traces: when to add them, how, and how to use them.                                                                                        |
 | `code-intelligence`  | on-demand | Codebase search: ripgrep, ast-grep, and the LSP for symbol references, with capability detection and a fallback to the harness's built-in search.                                                                                 |
 | `module-cleanup`     | on-demand | Dedicated Boy Scout pass over one module: survey, fixes first, tests before signature changes, verification, and separate commits. Only when the user asks for it.                                                                |
-| `machine-health`     | on-demand | Disk space and slowness on the developer machine: read-only diagnosis, a proposal with what each action frees and its risk, and one approved action at a time. Only when asked or warned.                                         |
+| `machine-health`     | on-demand | Disk space and slowness on the developer machine, or one finished project: read-only diagnosis, a proposal with what each action frees and its risk, one approved action at a time, and restore of local stacks.                  |
 
 ## Install the skills
 
@@ -236,6 +236,8 @@ no lockfile in sync.
 │   ├── code-intelligence/       # codebase search (ripgrep, ast-grep, LSP)
 │   ├── module-cleanup/          # dedicated Boy Scout pass over one module
 │   └── machine-health/          # disk space and slowness: diagnose, propose, clean
+│       ├── SKILL.md             # rules, phases, one-project cleanup
+│       └── diagnosis.md         # read-only diagnosis commands
 └── README.md
 ```
 

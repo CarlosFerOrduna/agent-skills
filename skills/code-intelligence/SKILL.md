@@ -1,6 +1,6 @@
 ---
 name: code-intelligence
-version: 0.5.25
+version: 0.5.26
 description: Codebase search - ripgrep (fast text search), ast-grep (structural patterns), and the LSP (references and implementations of a symbol). Load when searching code, tracing references, changing a signature, understanding file relationships, or answering architecture questions; detects which tools exist and falls back to built-in search.
 ---
 
