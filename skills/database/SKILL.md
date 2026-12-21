@@ -1,6 +1,6 @@
 ---
 name: database
-version: 0.5.25
+version: 0.5.26
 description: Database schema and migration conventions. Load when touching database schema, migrations, or ORM configuration.
 ---
 
