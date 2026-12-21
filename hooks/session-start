@@ -20,6 +20,51 @@ You have working agreements to honor.
 ${bootstrap_content}
 </EXTREMELY-IMPORTANT>"
 
+# Warn early when a disk is running out of space: on Windows, Docker's and WSL's
+# virtual disks grow silently until the machine is unusable. Checks the disk of
+# $HOME and, under WSL, the Windows drive at /mnt/c. Any df failure only skips
+# the check, so the contract is always injected.
+low_disk_warning() {
+    local threshold="${WA_DISK_MIN_FREE_PERCENT:-15}"
+    [[ "$threshold" =~ ^[0-9]+$ ]] || threshold=15
+
+    local targets=("$HOME")
+    [ -d /mnt/c ] && targets+=(/mnt/c)
+
+    local target line mount free_pct free_gb lines="" seen=$'\n'
+    for target in "${targets[@]}"; do
+        # Columns are located from the capacity field (NN%), never by position:
+        # a filesystem name with spaces ("C:/Program Files/Git") shifts them.
+        line=$(df -Pk "$target" 2>/dev/null | awk '
+            NR == 2 {
+                for (i = 1; i <= NF; i++) if ($i ~ /^[0-9]+%$/) break
+                if (i > NF || i < 4 || $(i - 3) + 0 <= 0) exit
+                mount = $(i + 1)
+                for (j = i + 2; j <= NF; j++) mount = mount " " $j
+                printf "%d\t%.1f\t%s\n", $(i - 1) * 100 / $(i - 3), $(i - 1) / 1048576, mount
+            }') || line=""
+        [ -n "$line" ] || continue
+
+        IFS=$'\t' read -r free_pct free_gb mount <<< "$line"
+        [[ "$seen" == *$'\n'"$mount"$'\n'* ]] && continue
+        seen+="$mount"$'\n'
+
+        if [ "$free_pct" -lt "$threshold" ]; then
+            lines+="- \`${mount}\`: ${free_gb} GB free (${free_pct}%), below the ${threshold}% threshold."$'\n'
+        fi
+    done
+
+    [ -n "$lines" ] || return 0
+    printf '## Low disk space warning\n\n%s\nMention this in your first response and suggest the `machine-health` skill; do not run it on your own.' "$lines"
+}
+
+disk_warning=$(low_disk_warning) || disk_warning=""
+if [ -n "$disk_warning" ]; then
+    session_context="${session_context}
+
+${disk_warning}"
+fi
+
 # Prefer Python for JSON escaping (it also handles control bytes). Being on PATH
 # is not enough: on Windows, python3 may be the Microsoft Store alias, which only
 # prints an error. So try each interpreter and keep the first that succeeds.

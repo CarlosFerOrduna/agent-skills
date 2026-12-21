@@ -1,6 +1,6 @@
 ---
 name: microservices
-version: 0.5.24
+version: 0.5.25
 description: Resilience between services - explicit timeouts, reused clients, retries by kind of failure, pausing failing dependencies, async messaging and idempotency - plus liveness and readiness health checks. Load when writing or reviewing calls to other services, external providers, Kafka, or queues.
 ---
 
