@@ -31,6 +31,7 @@ session only pays for the context it needs (progressive disclosure).
 | `observability`      | on-demand | Structured logs, sensitive data, `traceparent` propagation, metrics, and OpenTelemetry traces: when to add them, how, and how to use them.                                                                                        |
 | `code-intelligence`  | on-demand | Codebase search: ripgrep, ast-grep, and the LSP for symbol references, with capability detection and a fallback to the harness's built-in search.                                                                                 |
 | `module-cleanup`     | on-demand | Dedicated Boy Scout pass over one module: survey, fixes first, tests before signature changes, verification, and separate commits. Only when the user asks for it.                                                                |
+| `machine-health`     | on-demand | Disk space and slowness on the developer machine: read-only diagnosis, a proposal with what each action frees and its risk, and one approved action at a time. Only when asked or warned.                                         |
 
 ## Install the skills
 
@@ -74,7 +75,8 @@ cp -r skills/working-agreements skills/commit \
       skills/commit-conventions skills/nestjs-code-style skills/database \
       skills/typeorm skills/typeorm-mssql skills/typeorm-pg \
       skills/testing-standards skills/microservices skills/observability \
-      skills/code-intelligence skills/module-cleanup ~/.agents/skills/
+      skills/code-intelligence skills/module-cleanup skills/machine-health \
+      ~/.agents/skills/
 cp -r commands/opencode/. ~/.config/opencode/command/
 cp -r commands/claude/. ~/.claude/commands/
 ```
@@ -114,6 +116,9 @@ Copy-Item .opencode\plugins\working-agreements.js "$HOME\.config\opencode\plugin
 
 See [`.opencode/INSTALL.md`](.opencode/INSTALL.md) for details and troubleshooting.
 
+The opencode plugin only injects the contract: it does not run the low disk
+space check of the Claude Code `SessionStart` hook.
+
 ### Claude Code
 
 Add the marketplace and install the plugin (the repo is both the marketplace
@@ -135,6 +140,13 @@ The plugin registers a `SessionStart` hook that injects the
 `working-agreements` contract into every session (startup, `/clear`, and
 compaction). The hook runs through a cross-platform polyglot wrapper so it works
 on Windows and Unix without extra dependencies.
+
+The same hook checks the free space on the disk of `$HOME` (and on `/mnt/c`
+under WSL). Below the threshold, 15% by default and configurable with the
+`WA_DISK_MIN_FREE_PERCENT` environment variable, it adds a "Low disk space
+warning" section with the mount point, the GB free, and the percentage, so the
+agent can suggest the `machine-health` skill before the machine runs out of
+space.
 
 To update the installed plugin, reinstall it: `claude plugin install
 working-agreements@agent-standards` (the version bump in the marketplace
@@ -201,7 +213,7 @@ no lockfile in sync.
 ├── hooks/
 │   ├── hooks.json               # SessionStart hook definition
 │   ├── run-hook.cmd             # cross-platform polyglot hook runner
-│   └── session-start            # injects the contract into the context
+│   └── session-start            # injects the contract and the low-disk warning
 ├── .opencode/
 │   ├── INSTALL.md               # opencode plugin installation guide
 │   └── plugins/
@@ -222,7 +234,8 @@ no lockfile in sync.
 │   ├── microservices/           # resilience between services + health checks
 │   ├── observability/           # logs, trace propagation, metrics, OpenTelemetry
 │   ├── code-intelligence/       # codebase search (ripgrep, ast-grep, LSP)
-│   └── module-cleanup/          # dedicated Boy Scout pass over one module
+│   ├── module-cleanup/          # dedicated Boy Scout pass over one module
+│   └── machine-health/          # disk space and slowness: diagnose, propose, clean
 └── README.md
 ```
 

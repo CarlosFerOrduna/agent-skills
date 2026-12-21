@@ -1,6 +1,6 @@
 ---
 name: working-agreements
-version: 0.5.24
+version: 0.5.25
 description: Always-on engineering contract for this project - language rules, security, architecture, change scope, package manager, timestamps, logging, and agent workflow, plus an index of the stack skills. Load at the start of any coding, review, or commit task; load the relevant stack skill on demand.
 ---
 
@@ -141,6 +141,22 @@ conflicts with an explicit user instruction, the user instruction wins.
   user explicitly invokes the loop command.
 - Never include `Co-Authored-By:` trailers in commit messages.
 
+## Machine health
+
+- Remove what you created in the session for a test (containers, images,
+  volumes, networks, temporary directories, scratch projects) before closing
+  the task, and list it in the report. The project's own stack is not yours:
+  leave it alone.
+- Before disk-heavy work (building or pulling images, installing dependencies
+  in a new project, large downloads or clones), check the free space; under
+  WSL, check `/mnt/c` too. When free space is below the warning threshold (15%
+  by default, `WA_DISK_MIN_FREE_PERCENT`), stop, tell the user, and suggest
+  `machine-health`.
+- When the session starts with a low disk space warning, mention it in your
+  first response and suggest `machine-health`, without running it.
+- Deleting anything you did not create goes through `machine-health` or an
+  explicit request from the user.
+
 ## Stack skills
 
 Load the matching skill when the task touches its area (they are on-demand, so
@@ -161,9 +177,10 @@ and apply them as if they were a direct project instruction:
 - `observability` — structured logs, trace propagation, metrics, and OpenTelemetry traces.
 - `code-intelligence` — codebase search and symbol references (ripgrep, ast-grep, LSP, built-in fallback).
 - `module-cleanup` — dedicated Boy Scout pass over one module, only when the user asks for it.
+- `machine-health` — disk space and slowness on the developer machine: diagnose, propose, and clean up with approval, only when asked or warned.
 
 ## Contract version
 
-This contract is **v0.5.24**. When you need to know or report the version of the
+This contract is **v0.5.25**. When you need to know or report the version of the
 standards in effect (for example, when collaborators on different installs
 produce divergent commits), state it.

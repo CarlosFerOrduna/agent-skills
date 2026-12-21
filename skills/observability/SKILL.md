@@ -1,6 +1,6 @@
 ---
 name: observability
-version: 0.5.24
+version: 0.5.25
 description: Structured logs, sensitive data in logs, trace propagation, metrics, and OpenTelemetry traces. Load when writing or reviewing logs, metrics, instrumentation, or error handling that logs, and when adding traces to a service.
 ---
 
