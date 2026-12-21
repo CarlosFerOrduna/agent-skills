@@ -187,6 +187,12 @@ on a bare Node install: `check:commitlint` provisions `@commitlint/cli` inside
 a temporary scratch directory, so the repo itself keeps no `node_modules` and
 no lockfile in sync.
 
+## Releases
+
+Every version bump merged to `main` gets its `v<version>` tag and GitHub
+Release from the `release` workflow (the repo's only CI), gated by
+`check:skills`; `node scripts/release.mjs --dry-run` shows what it would create.
+
 ## Anatomy
 
 ```
@@ -207,6 +213,9 @@ no lockfile in sync.
 │   ├── eslint.config.mjs        # unicorn/filename-case and friends
 │   ├── .gitleaks.toml           # secret scan baseline
 │   └── .pre-commit-config.yaml  # gitleaks + hygiene hooks
+├── .github/
+│   └── workflows/
+│       └── release.yml          # tag + GitHub Release for each version bump on main
 ├── .claude-plugin/
 │   ├── plugin.json              # Claude Code plugin manifest
 │   └── marketplace.json         # Claude marketplace (agent-standards)
@@ -220,7 +229,8 @@ no lockfile in sync.
 │       └── working-agreements.js  # opencode plugin (bootstraps + registers skills)
 ├── scripts/
 │   ├── smoke-commitlint.mjs     # runs the 5 commitlint cases against a scratch repo
-│   └── check-skills.mjs         # validates frontmatter, versions, index, README
+│   ├── check-skills.mjs         # validates frontmatter, versions, index, README
+│   └── release.mjs              # creates the tag + release (--dry-run to preview)
 ├── skills/
 │   ├── working-agreements/      # always-on contract (injected) + stack index
 │   ├── commit/                  # commit/push handshake (propose, present, approve)

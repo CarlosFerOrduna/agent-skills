@@ -1,0 +1,33 @@
+# Creates the v<version> tag and GitHub Release for the package.json version.
+# The logic lives in scripts/release.mjs; run it with --dry-run to test locally.
+name: release
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+# Queue instead of cancel: a second push waits, sees the tag, and does nothing.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Create the tag and release for the package.json version
+        run: node scripts/release.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
