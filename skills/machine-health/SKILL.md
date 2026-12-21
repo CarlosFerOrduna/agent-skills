@@ -80,12 +80,20 @@ confirm it in the proposal:
   policy, network). Ask the user where to save it; environment values that look
   like secrets go to an `.env` file next to it, not inline.
 
-**Data inside the container**: a data path (see the Docker section of the
-diagnosis) or a `VOLUME` declared by the image with no mount on it, or a large
-writable layer. Recreating that container loses the data. Warn about it before
-any action that recreates containers: `docker compose down`, `docker compose up`
-with a compose file that changed, `--force-recreate`, `docker rm`, and the
-Docker Desktop Purge data.
+**Data inside the container**: the data stays in the container's writable
+layer only when its data path (see the Docker section of the diagnosis) is not
+declared as `VOLUME` by the image and has no mount. Recreating that container
+loses the data. Warn about it before any action that recreates containers:
+`docker compose down`, `docker compose up` with a compose file that changed,
+`--force-recreate`, `docker rm`, and the Docker Desktop Purge data.
+
+**Anonymous volumes**: a `VOLUME` declared by the image with no explicit mount
+always gets an anonymous volume (a 64-character hexadecimal name), so that data
+is not in the writable layer. It survives a recreation by compose, which hands
+the anonymous volumes to the new container. But `docker rm` and starting the
+container again (also `docker compose down` and `up`) creates a new, empty one
+and leaves the old one orphaned with the data. Warn about it before those
+actions.
 
 ## 1. Diagnosis (read-only)
 
@@ -110,14 +118,22 @@ What the proposal covers when the diagnosis finds it:
   only after the compaction below.
 - **Docker volumes**: listed with the compose project that owns them and the
   container that uses them. Each one is removed on its own with
-  `docker volume rm <name>`, after the user confirms that volume.
+  `docker volume rm <name>`, after the user confirms that volume. Orphaned
+  anonymous volumes with data are not common orphans: they go apart as
+  "possible data of a recreated container", treated as data until the user has
+  looked at them.
 - **Stopped containers**: listed with their project, origin, and group before
   proposing to remove them: they may be something the user starts often. A
   container started with `docker run` gets the compose offer first.
 - **Docker Desktop Purge data**: empties all of `docker_data.vhdx`: volumes,
   containers, and images. List the volumes of group 1 and offer a backup of each
   (`docker cp`, or a dump through `docker exec`), list the containers with data
-  inside, and say which stacks Restore will bring back with `up -d`.
+  inside, and say which stacks Restore will bring back with `up -d`. For each of
+  those stacks, list what it needs besides `up -d` to be useful again: images
+  built locally (rebuilt), images from private registries (need
+  `docker login`), and data preparation (backups to restore, migrations, seeds,
+  users or clients created by hand). Look for it in the project's README and
+  scripts; when it is not there, ask. That cost goes in the Purge row.
 - **Compacting a `.vhdx`** (admin terminal, Docker closed): quit Docker Desktop
   from the tray, run `wsl --shutdown`, and check that `wsl -l -v` shows every
   distro as `Stopped`. Then `Optimize-VHD -Path <vhdx> -Mode Full` when
@@ -152,8 +168,9 @@ What the proposal covers when the diagnosis finds it:
 - **Forgotten processes**: dev servers and watchers nobody uses, and running
   containers without use; stopping them follows the fixed rule.
 - **Hyper-V**: checkpoints are removed with `Remove-VMSnapshot`, which merges
-  them; never delete an `.avhdx` by hand. A base image or disk is proposed only
-  when it is in no VM's parent chain.
+  them; never delete an `.avhdx` by hand. A `.vhdx` or `.vhd` is proposed only
+  when it is in no VM's parent chain. An `.avhdx` in no chain is reported, not
+  proposed: it may be an unfinished merge.
 - **Windows**: temporary files, the Recycle Bin (not reversible), and the
   Windows Update cache through Settings → System → Storage → Temporary files.
 - **Startup programs**: disable them in Task Manager → Startup apps
@@ -210,7 +227,9 @@ answers:
   `up -d` on them: if the compose file changed since, it recreates the
   container and the data stored inside is lost.
 - `docker compose -p <project> -f <file> [-f <file>...] up -d` only for the
-  stacks whose containers no longer exist.
+  stacks whose containers no longer exist. Then come the steps listed before
+  the Purge (rebuild, login, data preparation): give them, and run each one
+  only with the user's OK.
 - Always pass every file of the `com.docker.compose.project.config_files` label
   with `-f`: the compose file may not have the default name.
 - A container answers when its health is `healthy`; without a healthcheck, when

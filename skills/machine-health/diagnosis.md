@@ -169,10 +169,26 @@ the project, report the figure as an estimate.
   Tag a volume as **data** when it holds data: a database or store image, or a
   data path such as `/var/lib/postgresql/data`, `/var/lib/mysql`,
   `/var/opt/mssql`, `/data/db`, `/data`, or a broker's log directory.
-- Data inside the container: compare the data paths and the image's declared
-  volumes (`docker image inspect -f '{{json .Config.Volumes}}' <image>`) with
-  the container's mounts. A data path with no mount, or a writable layer much
-  larger than the image's own files, means the data lives in the container.
+- Anonymous volumes have a 64-character hexadecimal name. An orphaned anonymous
+  volume that is not empty (its size in `docker system df -v`) is marked
+  **possible data of a recreated container**, not a common orphan: report its
+  creation date (`docker volume inspect -f '{{.CreatedAt}}' <name>`) next to the
+  containers of the same image, so the user can tell where it came from. To look
+  inside, use an image already present (never pull one):
+  `docker run --rm -v <name>:/v:ro <local image> ls -la /v`.
+- Data inside the container: compare the data paths with the image's declared
+  volumes (`docker image inspect -f '{{json .Config.Volumes}}' <image>`) and the
+  container's mounts. A declared `VOLUME` always gets a volume (anonymous when
+  nothing is mounted), so the data lives in the writable layer only when its
+  data path is neither declared nor mounted; a writable layer much larger than
+  the image's own files confirms it.
+- When the Purge may be proposed, what each stack needs besides `up -d`: a
+  `build:` key in its compose files (image built locally), an image whose
+  reference starts with a registry host other than Docker Hub (needs
+  `docker login`), and data preparation: init scripts mounted on
+  `/docker-entrypoint-initdb.d`, migration or seed scripts in `package.json`
+  or a `Makefile`, and the steps in the project's README. Ask about what is
+  not written down (users or clients created by hand, backups to restore).
 
 ## Virtual disks
 
@@ -212,10 +228,12 @@ section when `Get-Command Get-VM` does not answer.
 
   A `Get-VHD` error on a parent means a broken chain: report it, propose
   nothing on that chain.
-- Candidate images and disks: the `.vhdx`, `.vhd`, and `.avhdx` files under
+- Candidate images and disks: the `.vhdx` and `.vhd` files under
   `(Get-VMHost).VirtualHardDiskPath` and the folders found among the largest,
   minus `$inUse`. The WSL and Docker disks of the previous section are not
   candidates here.
+- An `.avhdx` in no chain is reported, never a candidate: it may be an
+  unfinished merge.
 
 ## Inside each distro
 
