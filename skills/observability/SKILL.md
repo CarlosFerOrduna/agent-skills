@@ -1,6 +1,6 @@
 ---
 name: observability
-version: 0.5.26
+version: 0.5.27
 description: Structured logs, sensitive data in logs, trace propagation, metrics, and OpenTelemetry traces. Load when writing or reviewing logs, metrics, instrumentation, or error handling that logs, and when adding traces to a service.
 ---
 
@@ -16,6 +16,8 @@ These rules describe the target: in an existing service, "Change scope" in
 - Log errors so that message and stack survive: use the logger's error
   serializer (the `err` key in Pino), never an `Error` inside a generic object
   such as `meta: { error }`.
+- With nestjs-pino, `logger.error('msg', err)` silently drops the error. Pass
+  a single object: `logger.error({ msg: 'Payment failed', err })`.
 - HTTP client errors (Axios, for example) are the exception: they carry the
   request, with its `Authorization` header and body. Log a short reason
   (`status`, `code`), or `err` only when the logger redacts the request

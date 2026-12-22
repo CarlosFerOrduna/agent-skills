@@ -1,6 +1,6 @@
 ---
 name: working-agreements
-version: 0.5.26
+version: 0.5.27
 description: Always-on engineering contract for this project - language rules, security, architecture, change scope, package manager, timestamps, logging, and agent workflow, plus an index of the stack skills. Load at the start of any coding, review, or commit task; load the relevant stack skill on demand.
 ---
 
@@ -99,6 +99,11 @@ conflicts with an explicit user instruction, the user instruction wins.
 - Determine the package manager from the project **lockfile**, never from
   README or Dockerfiles.
 - In a pnpm project never introduce `yarn.lock` or `package-lock.json`.
+- When a project already tracks more than one lockfile (for example, pnpm
+  locally and `npm ci` in the Dockerfile), every dependency change updates all
+  of them in the same commit. For npm, run
+  `npm install --package-lock-only --ignore-scripts` and verify with
+  `npm ci --dry-run --ignore-scripts`.
 - Docs show commands with `npm` (`npm install`, `npm run build`) even when the
   project runs on another manager, so readers are not tied to one; execution
   still follows the lockfile.
@@ -184,6 +189,6 @@ and apply them as if they were a direct project instruction:
 
 ## Contract version
 
-This contract is **v0.5.26**. When you need to know or report the version of the
+This contract is **v0.5.27**. When you need to know or report the version of the
 standards in effect (for example, when collaborators on different installs
 produce divergent commits), state it.
