@@ -1,6 +1,6 @@
 ---
 name: nestjs-code-style
-version: 0.5.26
+version: 0.5.27
 description: TypeScript / NestJS code style - symbol, directory, and file naming with responsibility suffixes, general code conventions, import style, type/enum/constant placement, configuration, and repository methods that express business intent. Load when writing or reviewing TypeScript / NestJS code.
 ---
 
@@ -50,6 +50,8 @@ description: TypeScript / NestJS code style - symbol, directory, and file naming
   follow established patterns.
 - Do not assume a library is available: check `package.json` first, and do not
   add dependencies without a clear reason.
+- Declare in `package.json` every package the code imports directly, even when
+  it already arrives as a transitive dependency.
 - No emojis inside source-code files.
 
 ## Comments
@@ -88,6 +90,15 @@ description: TypeScript / NestJS code style - symbol, directory, and file naming
 - Use the project's **path alias** (`@/`, `@app/`) for anything that crosses a
   service or module boundary, where a relative path would be deep and fragile
   (`../../../shared`).
+- Import a CommonJS module that exports a function with a default import
+  (`import cookieParser from 'cookie-parser'`), with `esModuleInterop: true`
+  in `tsconfig.json`.
+- The build and the test runner must agree on module interop. SWC applies it
+  by default and `ts-jest` follows `tsconfig.json`, so without
+  `esModuleInterop` the same import works in one and fails in the other.
+  `allowSyntheticDefaultImports` alone only hides the type error.
+- Enabling `esModuleInterop` in an existing project is its own change: review
+  every `import * as` of a module that exports a function.
 
 ## TypeScript types
 
@@ -187,6 +198,14 @@ description: TypeScript / NestJS code style - symbol, directory, and file naming
   `??`/`||` default is only honest once it sits on an assigned raw result; a
   default applied to a coded count (SADD returning 1 or 0) usually masks the
   wrong thing, since that call never returns `null`.
+
+- The rule also covers synchronous calls: when the result has a meaning of its
+  own (a key, a lookup, a parsed or trimmed value), name it before passing it
+  on (`const channelKey = this.keyOf(channel)`). Only plain type conversions
+  (`String(id)`, `Number(value)`) may stay inline.
+- The same goes for positional access to a reply: do not chain indexes
+  (`replies?.[1]?.[1]`); assign each step to a variable named after its role
+  (`incrReply`).
 
 - Do not stretch this into ceremony: a call already stored in its own variable
   before a simple check needs no extra indirection. The rule targets calls

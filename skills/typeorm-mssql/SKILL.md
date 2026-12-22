@@ -1,6 +1,6 @@
 ---
 name: typeorm-mssql
-version: 0.5.26
+version: 0.5.27
 description: MSSQL-specific TypeORM conventions - camelCase identifiers, int identity primary keys, getutcdate timestamps, bit soft delete, and filtered unique indexes. Load alongside typeorm for SQL Server projects.
 ---
 

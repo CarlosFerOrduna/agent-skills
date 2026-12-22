@@ -1,6 +1,6 @@
 ---
 name: microservices
-version: 0.5.26
+version: 0.5.27
 description: Resilience between services - explicit timeouts, reused clients, retries by kind of failure, pausing failing dependencies, async messaging and idempotency - plus liveness and readiness health checks. Load when writing or reviewing calls to other services, external providers, Kafka, or queues.
 ---
 
@@ -23,6 +23,12 @@ fixes. Tests for failures, idempotency, and dead letters follow
 
 - A client with an internal cache or pool (JWKS, HTTP, database) is created
   once and reused, never one per request.
+- A client the service creates itself (Redis, for example) is closed on
+  shutdown, after the workers that use it have finished. In NestJS, close it in
+  `onApplicationShutdown` and make sure the workers finish in an earlier hook.
+  Check which hook the installed library version uses: `@nestjs/bullmq` 11.0.4
+  closes them in `onApplicationShutdown` too, so there the service has to drain
+  them earlier itself; 12.1 does it in `onModuleDestroy`.
 
 ## Retries
 

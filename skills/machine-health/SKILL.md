@@ -1,6 +1,6 @@
 ---
 name: machine-health
-version: 0.5.26
+version: 0.5.27
 description: Disk space and slowness on the developer machine - read-only diagnosis, a proposal table with what each action frees, its risk and whether it can be undone, one approved action at a time re-checked just before it runs, and restore of the local stacks; also cleans a single finished project. Reference machine is Windows 11 with Docker Desktop on WSL2. Load only when the user asks for it or to answer a low disk space warning.
 ---
 
