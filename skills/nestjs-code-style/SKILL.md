@@ -1,6 +1,6 @@
 ---
 name: nestjs-code-style
-version: 0.5.27
+version: 0.5.28
 description: TypeScript / NestJS code style - symbol, directory, and file naming with responsibility suffixes, general code conventions, import style, type/enum/constant placement, configuration, and repository methods that express business intent. Load when writing or reviewing TypeScript / NestJS code.
 ---
 
@@ -90,6 +90,26 @@ description: TypeScript / NestJS code style - symbol, directory, and file naming
 - Use the project's **path alias** (`@/`, `@app/`) for anything that crosses a
   service or module boundary, where a relative path would be deep and fragile
   (`../../../shared`).
+- When a folder has an `index.ts`, import from the barrel, never from a file
+  inside it: relative within the module, the path alias across modules.
+- A file never imports the barrel of its own folder (a cycle): it imports the
+  sibling file directly.
+- When a module's `utils/` or `types/` folder has no barrel and files outside
+  it import from it, create the barrel. When the barrel exists but lacks the
+  file being imported, add its export line.
+
+  Avoid:
+
+  ```ts
+  import { OrderText } from '../utils/order-text.util';
+  ```
+
+  Keep:
+
+  ```ts
+  import { OrderText } from '../utils';
+  ```
+
 - Import a CommonJS module that exports a function with a default import
   (`import cookieParser from 'cookie-parser'`), with `esModuleInterop: true`
   in `tsconfig.json`.
@@ -136,11 +156,36 @@ description: TypeScript / NestJS code style - symbol, directory, and file naming
   createSession({ userId, casinoId, deviceId }: CreateSessionParams)
   ```
 
-## Utilities
+## Utilities and repeated logic
 
 - Utilities are classes with static methods, one class per `.util.ts` file.
   The class name is a noun, the method a verb: `Currency.format(amount)` in
   `currency.util.ts`.
+- The same expression or block written twice or more becomes a helper:
+  - in one file, a private static method of that class;
+  - across files of the same module, a utility in the module's `utils/` (for
+    example, a catch → message → redirect block copied between controllers);
+  - across modules, it is not extracted in the task: record it in
+    `docs/tech-debt.md` ("Change scope" in `working-agreements`).
+
+  Avoid:
+
+  ```ts
+  const name = (form.name ?? '').trim();
+  const email = (form.email ?? '').trim();
+  ```
+
+  Keep:
+
+  ```ts
+  const name = ContactService.clean(form.name);
+  const email = ContactService.clean(form.email);
+
+  /** Returns the trimmed value, or an empty string when it is missing. */
+  private static clean(value?: string): string {
+    return (value ?? '').trim();
+  }
+  ```
 
 ## Enums
 
@@ -203,6 +248,26 @@ description: TypeScript / NestJS code style - symbol, directory, and file naming
   own (a key, a lookup, a parsed or trimmed value), name it before passing it
   on (`const channelKey = this.keyOf(channel)`). Only plain type conversions
   (`String(id)`, `Number(value)`) may stay inline.
+- The same goes for arguments: a call is never passed as an argument to
+  another call; assign its result to a constant named after its role first.
+
+  Avoid:
+
+  ```ts
+  throw OrderRedirect.withError(url, ErrorMessage.of(error, fallback));
+  ```
+
+  Keep:
+
+  ```ts
+  const message = ErrorMessage.of(error, fallback);
+  throw OrderRedirect.withError(url, message);
+  ```
+
+  Exempt: a plain `return f()`, property access (`user.id`), the type
+  conversions above, and an object literal property whose value is a single
+  call (`title: Text.of('x')`), so a view object does not fill up with
+  constants.
 - The same goes for positional access to a reply: do not chain indexes
   (`replies?.[1]?.[1]`); assign each step to a variable named after its role
   (`incrReply`).
@@ -210,3 +275,70 @@ description: TypeScript / NestJS code style - symbol, directory, and file naming
 - Do not stretch this into ceremony: a call already stored in its own variable
   before a simple check needs no extra indirection. The rule targets calls
   embedded in a compound expression.
+
+## Ternaries
+
+- No nested ternaries, and no ternary that chooses between two calls: use an
+  early return, or a small private method with JSDoc when the choice sits
+  inside an expression. A ternary choosing between two plain values stays
+  (`const label = isActive ? 'Active' : 'Inactive'`).
+
+  Avoid:
+
+  ```ts
+  const receipt = isRetry
+    ? await this.paymentClient.retry(paymentId)
+    : await this.paymentClient.charge(paymentId);
+
+  const tier = total > 1000 ? 'gold' : total > 100 ? 'silver' : 'bronze';
+  ```
+
+  Keep:
+
+  ```ts
+  const receipt = await this.submit(paymentId, isRetry);
+  const tier = PaymentService.tierOf(total);
+
+  /** Retries a failed payment, or charges it for the first time. */
+  private submit(paymentId: string, isRetry: boolean): Promise<Receipt> {
+    if (isRetry) {
+      return this.paymentClient.retry(paymentId);
+    }
+
+    return this.paymentClient.charge(paymentId);
+  }
+
+  /** Maps an order total to its loyalty tier. */
+  private static tierOf(total: number): LoyaltyTier {
+    if (total > 1000) {
+      return 'gold';
+    }
+
+    if (total > 100) {
+      return 'silver';
+    }
+
+    return 'bronze';
+  }
+  ```
+
+## Arrow functions
+
+- An arrow function keeps a concise body (no braces) only when it fits on one
+  line. When the body breaks across lines, use braces and `return`.
+
+  Avoid:
+
+  ```ts
+  const renewable = subscriptions.filter((subscription) =>
+    subscription.expiresAt > now && subscription.status === SubscriptionStatus.Active,
+  );
+  ```
+
+  Keep:
+
+  ```ts
+  const renewable = subscriptions.filter((subscription) => {
+    return subscription.expiresAt > now && subscription.status === SubscriptionStatus.Active;
+  });
+  ```

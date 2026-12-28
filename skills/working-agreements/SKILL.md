@@ -1,6 +1,6 @@
 ---
 name: working-agreements
-version: 0.5.27
+version: 0.5.28
 description: Always-on engineering contract for this project - language rules, security, architecture, change scope, package manager, timestamps, logging, and agent workflow, plus an index of the stack skills. Load at the start of any coding, review, or commit task; load the relevant stack skill on demand.
 ---
 
@@ -72,27 +72,41 @@ conflicts with an explicit user instruction, the user instruction wins.
 ## Change scope
 
 - Touch only what the task needs: every hunk in the diff traces back to the
-  requirement or to the bounded cleanup below.
-- Boy Scout rule, bounded to the methods the task already edits: leave them a
-  little cleaner than you found them. Remove dead code and unused imports, add
-  a missing type, fix lint errors on those lines.
-- Technical debt in a method the task already edits (three or more positional
-  parameters, a name that does not say what it does, a SOLID violation) is
-  fixed when the fix stays inside the module, and only if: tests cover the
-  method (write them first when missing); every caller, override, and
-  interface implementation is checked before a signature changes (see
-  `code-intelligence`); and the fix lands in its own commit (`♻️ refactor`).
+  requirement or to the Boy Scout pass below.
+- Boy Scout rule, bounded to the files the task touches, whole. Untouched
+  files stay out: a whole-module pass happens only when the user asks for it,
+  and then `module-cleanup` sets the scope instead of these bounds.
+- When cleaning a file would take more lines than the requirement's own diff
+  in that file (a large legacy file), fix only the methods the task touched
+  and record the rest as debt.
+- Technical debt in a touched file (three or more positional parameters, a
+  name that does not say what it does, a SOLID violation) is fixed when the
+  fix stays inside the module, and only if: tests cover the method (write them
+  first when missing), and every caller, override, and interface
+  implementation is checked before a signature changes (see
+  `code-intelligence`).
 - The cleanup never changes behavior and never reformats a whole file.
-- Debt the task does not reach, or whose fix would spill into other modules,
-  is not done: record it in `docs/tech-debt.md` (file, symbol, problem) and
+- Debt outside these bounds, or whose fix would spill into other modules, is
+  not done: record it in `docs/tech-debt.md` (file, symbol, problem) and
   mention it in the final report. The next `module-cleanup` pass starts from
   that list.
-- Before closing the task, review the diff: every hunk outside the requirement
-  must fit these bounds and keep behavior; drop the ones that do not.
-- Trivial cleanup (dead code, imports, lint) may share the requirement's
-  commit; anything larger gets its own (`♻️ refactor` or `🎨 style`).
-- A whole-module pass happens only when the user asks for it, and then the
-  `module-cleanup` skill sets the scope instead of these bounds.
+- Closing pass, mandatory and in this order:
+  1. With the requirement green, propose its commit. Lint fixes on the
+     requirement's own lines (an import it left unused) stay in it. Until that
+     commit is approved, the pass waits: it never starts on uncommitted
+     requirement changes.
+  2. Load each stack skill the touched files fall under (`nestjs-code-style`,
+     `testing-standards`, `observability`, `microservices`, `typeorm*`,
+     `database`), review every touched file against it, and fix what does not
+     comply on your own, without waiting to be told. The stack skills are the
+     checklist; this contract adds none.
+  3. Rerun the tests and review the diff: drop any hunk that changes behavior
+     or leaves these bounds. Propose the pass as its own commit
+     (`♻️ refactor`, or `🎨 style` when formatting-only).
+- The final report lists, per file, what the pass fixed and what it left out
+  and why.
+- When the user flags a case, look for the same class of problem in every
+  touched file, not only the flagged line.
 
 ## Package manager
 
@@ -189,6 +203,6 @@ and apply them as if they were a direct project instruction:
 
 ## Contract version
 
-This contract is **v0.5.27**. When you need to know or report the version of the
+This contract is **v0.5.28**. When you need to know or report the version of the
 standards in effect (for example, when collaborators on different installs
 produce divergent commits), state it.

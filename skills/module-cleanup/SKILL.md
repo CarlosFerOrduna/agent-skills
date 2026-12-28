@@ -1,6 +1,6 @@
 ---
 name: module-cleanup
-version: 0.5.27
+version: 0.5.28
 description: Dedicated Boy Scout pass over one module - survey first, fixes before the refactor, tests before signature changes, every layer brought to the stack skills without changing behavior, verified and committed apart. Load only when the user explicitly asks to clean up, tidy, or boy-scout a whole module or layer.
 ---
 
@@ -11,9 +11,10 @@ layers (controllers, services, repositories, dto, types, constants, utils,
 decorators, pipes, guards, filters, interceptors, jobs/processors, mappers,
 entities, specs, and docs), **without changing behavior**.
 
-This is the explicit mode of the Boy Scout rule. In everyday tasks the bounded
-cleanup of `working-agreements` ("Change scope") applies instead; never start a
-module pass on your own initiative.
+This is the explicit mode of the Boy Scout rule. In everyday tasks the closing
+pass of `working-agreements` ("Change scope") checks the files the task touches
+against the same stack skills; this skill extends that check to a whole module.
+Never start a module pass on your own initiative.
 
 The target state is not defined here: it is `nestjs-code-style`,
 `testing-standards`, and the rest of the stack skills. This skill only sets the
@@ -182,13 +183,14 @@ Bring every finding to the rules of the stack skills; do not restate them
 here. The usual groups:
 
 - **Layers and files:** types, constants, utils, errors, decorators, and
-  mappers in their directories; one class per file; file names and imports per
-  `nestjs-code-style`.
+  mappers in their directories; one class per file; file names, imports, and
+  barrels per `nestjs-code-style`.
 - **Typing:** no `as`, no `!`, raw input as `unknown` and validated, exhaustive
   switches over unions and enums.
 - **Signatures and style:** three or more parameters into one named object,
   repositories with business-intent methods, the call separated from its
-  interpretation, `this: void` on static methods passed unbound.
+  interpretation (no calls as arguments), ternaries, repeated logic into
+  helpers, arrow bodies, `this: void` on static methods passed unbound.
 - **Comments and docs:** JSDoc in English describing the contract, inline
   comments only for the why, no ticket ids or plan step numbers, typos fixed.
 
