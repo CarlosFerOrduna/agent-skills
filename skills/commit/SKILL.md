@@ -1,6 +1,6 @@
 ---
 name: commit
-version: 0.5.27
+version: 0.5.28
 description: Prepare, present, and approve Conventional Commit and push operations. Use when the user runs /commit or /push, says 'commit' or 'push', or when a checkpoint or the requirement ends and a commit message must be approved first.
 ---
 
@@ -31,6 +31,10 @@ Run it in every repo the change touches:
   and scope derived from the changed paths, a header of at most 72 characters
   excluding the emoji, and an imperative lowercase subject.
 - Split unrelated changes into separate commits and propose them in order.
+- When the requirement ends, its commit comes first. The closing pass of
+  "Change scope" (`working-agreements`) starts only after that commit is
+  approved, and lands in its own `♻️ refactor` commit; never fold it into the
+  requirement's commit.
 - Show each repo's diff first (for a long diff, `git diff --stat` plus the
   relevant hunks), then the proposed message with a one-line summary of the
   files it touches.
